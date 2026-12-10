@@ -1,8 +1,8 @@
 /* All the things you may need to edit live in this file. */
 window.SITE_CONFIG={
   /* Supabase (guestbook, recipes, books, album) */
-  supabaseUrl:'PASTE_PROJECT_URL_HERE',
-  supabaseKey:'PASTE_ANON_PUBLIC_KEY_HERE',
+  supabaseUrl:'https://kcokfodkigzlwwisfmrr.supabase.co',
+  supabaseKey:'sb_publishable_dh9cNiaf2inIn3IO2jswfw_d6vpLY5s',
 
   /* YouTube Data API key (portfolio). See README for how to get one. */
   youtubeKey:'AIzaSyBRYSI8xVeMEZSjLkSkO4dffH6f8D-6n78',
