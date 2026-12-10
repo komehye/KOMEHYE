@@ -61,6 +61,7 @@ details.item summary{cursor:pointer;font-family:'Wanted Sans','Pretendard','Appl
 #f{flex-wrap:nowrap}#f select,#f .btn{flex:none}#f .btn{white-space:nowrap}
 @media (max-width:600px){#f{flex-wrap:wrap}#f input{flex:1 1 40%!important}}
 .st.ro{cursor:default}.ft{text-align:center;padding:0 0 28px;font-size:.8rem}.ft a{color:var(--ink);opacity:.45}
+.vt{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--soft)}
 </style>
 </head>
 <body>
@@ -78,6 +79,7 @@ details.item summary{cursor:pointer;font-family:'Wanted Sans','Pretendard','Appl
 <footer class="ft"><a href="#" id="adm">Admin</a></footer>
 <div id="m" role="dialog" aria-modal="true"><div class="box"><button class="x" aria-label="Close">✕</button><div id="c"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script>
 const $=(s,r=document)=>r.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -96,8 +98,31 @@ document.querySelectorAll('button.hs').forEach(b=>b.onclick=()=>ACT[b.dataset.k]
 $('.x').onclick=close;m.onclick=e=>{if(e.target===m)close()};
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const V={};
-/* portfolio */
-V.work=()=>{c.innerHTML=`<h2>Portfolio</h2><div class="grid">${PORTFOLIO.map(p=>`<a class="card" href="${esc(p.url)}" target="_blank" rel="noopener"><div class="th" style="background:${p.c};color:#3b1f3a">${esc(p.t.slice(0,1))}</div><div><b>${esc(p.t)}</b><p>${esc(p.d)}</p><p class="small">${esc(p.tag)}</p></div></a>`).join('')}</div>`};
+/* portfolio: videos come from YouTube playlists listed in config.js */
+const roleOf=(id,desc)=>{const m=(CFG.roles||{})[id];if(m)return m;const x=(desc||'').match(/^\s*(?:role|역할)\s*[:：]\s*(.+)$/im);return x?x[1].trim().slice(0,160):''};
+async function ytList(cat){
+ if(cat.videos)return cat.videos.map(v=>({id:v.id,t:v.title,r:roleOf(v.id,'')||v.role||''}));
+ const key='yt:'+cat.playlist,hit=store.get(key,null);
+ if(hit&&Date.now()-hit.t<36e5)return hit.items;
+ let items=[],tok='';
+ for(let i=0;i<6;i++){
+  const r=await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${encodeURIComponent(cat.playlist)}&key=${encodeURIComponent(CFG.youtubeKey)}${tok?'&pageToken='+tok:''}`);
+  if(!r.ok)throw new Error('yt '+r.status);const j=await r.json();
+  items=items.concat((j.items||[]).filter(x=>x.snippet&&x.snippet.resourceId&&!/^(Private|Deleted) video$/.test(x.snippet.title)).map(x=>({id:x.snippet.resourceId.videoId,t:x.snippet.title,r:roleOf(x.snippet.resourceId.videoId,x.snippet.description)})));
+  tok=j.nextPageToken;if(!tok)break}
+ store.set(key,{t:Date.now(),items});return items}
+V.work=()=>{
+ const cats=CFG.categories||[];let cur=0;
+ const draw=async()=>{
+  c.innerHTML=`<h2>Portfolio</h2><div class="tabs" role="tablist">${cats.map((k,i)=>`<button role="tab" aria-selected="${i===cur}" data-i="${i}">${esc(k.name)}</button>`).join('')}</div><div id="pw"></div>`;
+  c.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw()});
+  const box=$('#pw'),k=cats[cur];
+  if(!k||(!k.videos&&(!k.playlist||!CFG.youtubeKey||CFG.youtubeKey.startsWith('PASTE')))){box.innerHTML='<p class="small">The portfolio is being set up. Please check back soon.</p>';return}
+  box.innerHTML='<p class="small">Loading…</p>';
+  try{const it=await ytList(k);
+   box.innerHTML=it.length?`<div class="grid">${it.map(v=>`<a class="card" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener"><img class="vt" loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt=""><div><b>${esc(v.t)}</b>${v.r?`<p class="small"><b>ROLE</b> ${esc(v.r)}</p>`:''}</div></a>`).join('')}</div>`:'<p class="small">Nothing here yet.</p>'}
+  catch(e){box.innerHTML='<p class="small">Could not load the videos right now. Please try again later.</p>'}};
+ draw()};
 /* puzzle */
 V.puzzle=()=>{
  let img=null,n=4,order=[],sel=-1,ar=1;
@@ -124,8 +149,9 @@ V.puzzle=()=>{
 /* animated elements: add later */
 const ACT={};
 /* ===== Supabase connection: paste your two values here ===== */
-const SUPABASE_URL='PASTE_PROJECT_URL_HERE';
-const SUPABASE_ANON_KEY='PASTE_ANON_PUBLIC_KEY_HERE';
+const CFG=window.SITE_CONFIG||{};
+const SUPABASE_URL=CFG.supabaseUrl||'PASTE_PROJECT_URL_HERE';
+const SUPABASE_ANON_KEY=CFG.supabaseKey||'PASTE_ANON_PUBLIC_KEY_HERE';
 const sb=(window.supabase&&!SUPABASE_URL.startsWith('PASTE'))?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 let me={id:null,admin:false};
 const refreshAdmin=async()=>{try{const r=await sb.rpc('is_admin');me.admin=r.data===true}catch(e){me.admin=false}};
