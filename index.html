@@ -99,16 +99,16 @@ $('.x').onclick=close;m.onclick=e=>{if(e.target===m)close()};
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const V={};
 /* portfolio: videos come from YouTube playlists listed in config.js */
-const roleOf=(id,desc)=>{const m=(CFG.roles||{})[id];if(m)return m;const x=(desc||'').match(/^\s*(?:role|역할)\s*[:：]\s*(.+)$/im);return x?x[1].trim().slice(0,160):''};
+const roleOf=(id,desc,title)=>{const m=(CFG.roles||{})[id];if(m)return m;for(const r of (CFG.roleRules||[])){const re=r.re instanceof RegExp?r.re:new RegExp(r.re,'i');if(re.test(title||''))return r.role}const x=(desc||'').match(/^\s*(?:role|역할)\s*[:：]\s*(.+)$/im);return x?x[1].trim().slice(0,160):''};
 async function ytList(cat){
- if(cat.videos)return cat.videos.map(v=>({id:v.id,t:v.title,r:roleOf(v.id,'')||v.role||''}));
- const key='yt:'+cat.playlist,hit=store.get(key,null);
+ if(cat.videos)return cat.videos.map(v=>({id:v.id,t:v.title,r:roleOf(v.id,'',v.title)||v.role||''}));
+ const key='yt2:'+cat.playlist,hit=store.get(key,null);
  if(hit&&Date.now()-hit.t<36e5)return hit.items;
  let items=[],tok='';
  for(let i=0;i<6;i++){
   const r=await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${encodeURIComponent(cat.playlist)}&key=${encodeURIComponent(CFG.youtubeKey)}${tok?'&pageToken='+tok:''}`);
   if(!r.ok)throw new Error('yt '+r.status);const j=await r.json();
-  items=items.concat((j.items||[]).filter(x=>x.snippet&&x.snippet.resourceId&&!/^(Private|Deleted) video$/.test(x.snippet.title)).map(x=>({id:x.snippet.resourceId.videoId,t:x.snippet.title,r:roleOf(x.snippet.resourceId.videoId,x.snippet.description)})));
+  items=items.concat((j.items||[]).filter(x=>x.snippet&&x.snippet.resourceId&&!/^(Private|Deleted) video$/.test(x.snippet.title)).map(x=>({id:x.snippet.resourceId.videoId,t:x.snippet.title,r:roleOf(x.snippet.resourceId.videoId,x.snippet.description,x.snippet.title)})));
   tok=j.nextPageToken;if(!tok)break}
  store.set(key,{t:Date.now(),items});return items}
 V.work=()=>{
