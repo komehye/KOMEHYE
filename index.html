@@ -128,7 +128,7 @@ V.work=()=>{
   if(!k||(!k.videos&&(!k.playlist||!CFG.youtubeKey||CFG.youtubeKey.startsWith('PASTE')))){box.innerHTML='<p class="small">The portfolio is being set up. Please check back soon.</p>';return}
   box.innerHTML='<p class="small">Loading…</p>';
   try{const it=await ytList(k);
-   box.innerHTML=it.length?`<div class="grid">${it.map(v=>`<a class="card" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener"><img class="vt" loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt=""><div><b>${esc(v.t)}</b>${v.r?`<p class="role"><span>ROLE</span> ${esc(v.r)}</p>`:''}</div></a>`).join('')}</div>`:'<p class="small">Nothing here yet.</p>'}
+   box.innerHTML=it.length?`<div class="grid">${it.map(v=>`<a class="card" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener"><img class="vt" loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt=""><div><b>${esc(v.t)}</b>${v.r?`<p class="role">${esc(v.r)}</p>`:''}</div></a>`).join('')}</div>`:'<p class="small">Nothing here yet.</p>'}
   catch(e){box.innerHTML='<p class="small">Could not load the videos right now. Please try again later.</p>'}};
  draw()};
 /* puzzle */
