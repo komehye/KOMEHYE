@@ -62,6 +62,13 @@ details.item summary{cursor:pointer;font-family:'Wanted Sans','Pretendard','Appl
 @media (max-width:600px){#f{flex-wrap:wrap}#f input{flex:1 1 40%!important}}
 .st.ro{cursor:default}.ft{text-align:center;padding:0 0 28px;font-size:.8rem}.ft a{color:var(--ink);opacity:.45}
 .vt{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--soft)}
+.card b{display:block;font-size:.88rem;line-height:1.35}
+.card .role{font-size:.72rem;line-height:1.4;margin:7px 0 0;padding-top:6px;border-top:1px solid var(--line);opacity:.95}
+.card .role span{font-weight:700;color:var(--plum);letter-spacing:.04em;margin-right:4px}
+/* Popup font sizes: only two sizes are used inside popups. Change these two values to adjust everything. */
+.box{--fs-main:10px;--fs-sub:8px;font-size:var(--fs-main)}
+.box *{font-size:var(--fs-main)!important}
+.box .small,.box .role,.box .role span,.box figcaption,.box figcaption *{font-size:var(--fs-sub)!important}
 </style>
 </head>
 <body>
@@ -120,7 +127,7 @@ V.work=()=>{
   if(!k||(!k.videos&&(!k.playlist||!CFG.youtubeKey||CFG.youtubeKey.startsWith('PASTE')))){box.innerHTML='<p class="small">The portfolio is being set up. Please check back soon.</p>';return}
   box.innerHTML='<p class="small">Loading…</p>';
   try{const it=await ytList(k);
-   box.innerHTML=it.length?`<div class="grid">${it.map(v=>`<a class="card" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener"><img class="vt" loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt=""><div><b>${esc(v.t)}</b>${v.r?`<p class="small"><b>ROLE</b> ${esc(v.r)}</p>`:''}</div></a>`).join('')}</div>`:'<p class="small">Nothing here yet.</p>'}
+   box.innerHTML=it.length?`<div class="grid">${it.map(v=>`<a class="card" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener"><img class="vt" loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt=""><div><b>${esc(v.t)}</b>${v.r?`<p class="role"><span>ROLE</span> ${esc(v.r)}</p>`:''}</div></a>`).join('')}</div>`:'<p class="small">Nothing here yet.</p>'}
   catch(e){box.innerHTML='<p class="small">Could not load the videos right now. Please try again later.</p>'}};
  draw()};
 /* puzzle */
