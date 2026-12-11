@@ -82,6 +82,11 @@ header h1{text-shadow:0 1px 10px rgba(255,255,230,.55)}
 header p{opacity:.9;text-shadow:0 1px 8px rgba(255,255,230,.6)}
 .bgctl{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;width:34px;height:34px;border-radius:50%;border:0;background:rgba(59,31,58,.72);color:#fff;font-size:11px;line-height:1;letter-spacing:1px;cursor:pointer;padding:0}
 .bgctl:hover{background:rgba(59,31,58,.9)}
+@media (max-width:820px){.box{width:100%;min-width:0;max-width:780px;padding:24px 16px;--fs-title:26px}}
+@media (max-width:480px){.box{--fs-title:22px}}
+.ft{display:none}
+.ft.on{display:block}
+.ft.on a{opacity:1;font-weight:700}
 </style>
 </head>
 <body>
@@ -295,6 +300,10 @@ $('#adm').onclick=e=>{e.preventDefault();open('admin')};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});
  if(b)b.onclick=()=>{if(v.paused||userPaused){userPaused=false;v.play().catch(()=>{})}else{userPaused=true;v.pause()}label()};
 })();
+</script>
+<script>
+/* The Admin link only appears when the address ends with #admin */
+(function(){const f=document.querySelector('.ft');if(!f)return;const sync=()=>f.classList.toggle('on',location.hash==='#admin');sync();addEventListener('hashchange',sync)})();
 </script>
 </body>
 </html>
