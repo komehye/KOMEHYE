@@ -87,6 +87,29 @@ header p{opacity:.9;text-shadow:0 1px 8px rgba(255,255,230,.6)}
 .ft{display:none}
 .ft.on{display:block}
 .ft.on a{opacity:1;font-weight:700}
+/* Book and movie form: identical column widths in both tabs, every control the same height as the Add pill */
+.bf{display:grid;grid-template-columns:150px 110px 100px 84px minmax(0,1fr) 60px;gap:8px;align-items:center;margin:10px 0 0}
+.bf input,.bf select{min-width:0;width:100%}
+#f input,#f select,#f .btn,#gn,#gm,#gs,#rt,#rn,#rs,#pc,#pu,#ae,#ap,#si,#nm{height:32px}
+#f input,#f select,#gn,#gm,#rt,#rn,#pc,#ae,#ap,#nm{padding:0 12px}
+#f .btn,#gs,#rs,#pu,#si{display:inline-flex;align-items:center;justify-content:center;padding:0 16px}
+.rs{height:28px;padding:0 8px;border-radius:99px}
+@media (max-width:600px){.bf{grid-template-columns:1fr 1fr}.bf>span{display:none}.bf #add{grid-column:1/-1}}
+/* Guestbook: name, message and Post stay on one line */
+.gr{flex-wrap:nowrap;gap:6px}
+#gn{width:100px!important;flex:none}
+#gm{min-width:0!important;flex:1 1 0!important}
+#gs{flex:none}
+/* Phones: title, author, status and rating on one line; the review and Add on the line below */
+@media (max-width:820px){
+ .bf{grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) 80px 70px;gap:6px}
+ .bf>span{display:block}
+ .bf #r{grid-column:1 / 4}
+ .bf #add{grid-column:4;width:100%;padding:0}
+ #f input,#f select{padding:0 8px}
+ #gn{width:78px!important}
+ #gs{padding:0 14px}
+}
 </style>
 </head>
 <body>
@@ -201,13 +224,14 @@ const delBtn=(r)=>mine(r)?`<button class="btn alt" data-d="${r.id}">Delete</butt
 const wireDel=(box,table,load)=>box.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(await del(table,b.dataset.d))load()});
 
 /* books and movies */
-const stars=(n,k,can)=>`<span class="st${can?'':' ro'}" data-k="${k}" role="radiogroup" aria-label="Rating">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'f':''}" data-v="${i}" role="radio" aria-checked="${i===n}">★</i>`).join('')}</span>`;
+const RATES=[5,4.5,4,3.5,3,2.5,2,1.5,1,.5];
+const rateOpts=v=>'<option value="0"'+(+v===0?' selected':'')+'>Not rated</option>'+RATES.map(n=>'<option value="'+n+'"'+(+v===n?' selected':'')+'>★ '+n.toFixed(1)+'</option>').join('');
 V.books=()=>{
  let tab='book';
  const shell=()=>{
   const isB=tab==='book';
   c.innerHTML=`<h2>Bookshelf</h2><div class="tabs" role="tablist">${[['book','Books'],['movie','Movies']].map(t=>`<button role="tab" aria-selected="${t[0]===tab}" data-t="${t[0]}">${t[1]}</button>`).join('')}<input id="nm" placeholder="Your name" maxlength="30" value="${esc(nick())}" style="margin-left:auto;width:140px" aria-label="Your name"></div><div id="bl"></div>
-  <form class="row" id="f" onsubmit="return false"><input id="t" maxlength="200" placeholder="${isB?'Book title':'Movie title'}" style="flex:2;min-width:0"><input id="a" maxlength="120" placeholder="${isB?'Author':'Director'}" style="flex:1.3;min-width:0">${isB?'<select id="st"><option value="reading">Reading</option><option value="done">Finished</option></select>':''}<select id="s">${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)}</option>`).join('')}</select><input id="r" maxlength="500" placeholder="One-line review" style="flex:2;min-width:0"><button class="btn" id="add">Add</button></form>`;
+  <form class="bf" id="f" onsubmit="return false"><input id="t" maxlength="200" placeholder="${isB?'Book title':'Movie title'}"><input id="a" maxlength="120" placeholder="${isB?'Author':'Director'}">${isB?'<select id="st" aria-label="Status"><option value="reading">Reading</option><option value="done">Finished</option></select>':'<span></span>'}<select id="s" aria-label="Rating">${RATES.map(n=>`<option value="${n}">★ ${n.toFixed(1)}</option>`).join('')}</select><input id="r" maxlength="500" placeholder="One-line review"><button class="btn" id="add" type="button">Add</button></form>`;
   c.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;shell()});
   $('#add').onclick=async()=>{
    const t=$('#t').value.trim();if(!t){$('#t').focus();return}const n=nameOk($('#nm'));if(!n)return;
@@ -224,18 +248,19 @@ V.books=()=>{
   rows('books',box,q=>q.eq('kind',tab),data=>{
    box.insertAdjacentHTML('beforeend',data.map(r=>{
     const can=mine(r),rd=isB&&r.status==='reading';
-    return `<div class="item"><b>${esc(r.title)}</b> <span class="small">${r.creator?esc(r.creator)+' · ':''}by ${esc(r.author_name)}</span>${rd?`<div class="bar"><div style="width:${r.progress||0}%"></div></div><div class="row">${can?`<input type="range" min="0" max="100" value="${r.progress||0}" data-id="${r.id}" class="pr">`:''}<span class="small">${r.progress||0}% · Reading</span>${can?`<button class="btn alt" data-fin="${r.id}">Finished</button>`:''}</div>`:`<div>${stars(r.rating||0,r.id,can)}</div>${r.review?`<p style="margin:4px 0">${esc(r.review)}</p>`:''}`}${can?`<div class="row"><button class="btn alt" data-d="${r.id}">Delete</button></div>`:''}</div>`}).join(''));
+    const rating=can?`<select class="rs" data-id="${r.id}" aria-label="Rating">${rateOpts(r.rating||0)}</select>`:`<span class="small">${r.rating?'★ '+Number(r.rating).toFixed(1):'Not rated'}</span>`;
+    return `<div class="item"><b>${esc(r.title)}</b> <span class="small">${r.creator?esc(r.creator)+' · ':''}by ${esc(r.author_name)}</span>${rd?`<div class="bar"><div style="width:${r.progress||0}%"></div></div><div class="row">${can?`<input type="range" min="0" max="100" value="${r.progress||0}" data-id="${r.id}" class="pr">`:''}<span class="small">${r.progress||0}% · Reading</span>${can?`<button class="btn alt" data-fin="${r.id}">Finished</button>`:''}</div>`:`<div class="row" style="margin:6px 0 0">${rating}</div>${r.review?`<p style="margin:4px 0">${esc(r.review)}</p>`:''}`}${can?`<div class="row"><button class="btn alt" data-d="${r.id}">Delete</button></div>`:''}</div>`}).join(''));
    const upd=async(id,patch)=>{await sb.from('books').update(patch).eq('id',id);load()};
    wireDel(box,'books',load);
    box.querySelectorAll('.pr').forEach(r=>r.onchange=()=>upd(r.dataset.id,{progress:+r.value}));
    box.querySelectorAll('[data-fin]').forEach(b=>b.onclick=()=>upd(b.dataset.fin,{status:'done',rating:0}));
-   box.querySelectorAll('.st:not(.ro) i').forEach(i=>i.onclick=()=>upd(i.parentNode.dataset.k,{rating:+i.dataset.v}));
+   box.querySelectorAll('.rs').forEach(s=>s.onchange=()=>upd(s.dataset.id,{rating:+s.value}));
   },isB?'No books yet. Add the first one.':'No movies yet. Add the first one.')};
  shell()};
 
 /* guestbook */
 V.guest=()=>{
- c.innerHTML=`<h2>Guestbook</h2><div class="row"><input id="gn" placeholder="Name" maxlength="30" style="width:120px" value="${esc(nick())}"><input id="gm" placeholder="Leave a message" maxlength="300" style="flex:1;min-width:160px"><button class="btn" id="gs">Post</button></div><div id="gl"></div>`;
+ c.innerHTML=`<h2>Guestbook</h2><div class="row gr"><input id="gn" placeholder="Name" maxlength="30" style="width:120px" value="${esc(nick())}"><input id="gm" placeholder="Leave a message" maxlength="300" style="flex:1;min-width:160px"><button class="btn" id="gs">Post</button></div><div id="gl"></div>`;
  const load=()=>{const box=$('#gl');rows('guestbook',box,null,data=>{
   box.insertAdjacentHTML('beforeend',data.map(r=>`<div class="item"><b>${esc(r.author_name)}</b> <span class="small">${when(r.created_at)}</span> ${delBtn(r)}<p class="pre">${esc(r.message)}</p></div>`).join(''));wireDel(box,'guestbook',load)},'Be the first to sign the guestbook.')};
  $('#gs').onclick=async()=>{const m=$('#gm').value.trim();if(!m)return;const n=nameOk($('#gn'));if(!n)return;await ready;if(!sb)return;
